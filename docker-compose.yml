@@ -125,8 +125,31 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+# --------------------------------------------------------------------------- BI
+  metabase:
+    image: metabase/metabase:v0.56.10
+    container_name: lsst-metabase
+    environment:
+      MB_DB_TYPE: h2
+      MB_DB_FILE: /metabase-data/metabase.db
+    ports:
+      - "${METABASE_HOST_PORT:-3001}:3000"
+    volumes:
+      - metabase_data:/metabase-data
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:3000/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    restart: unless-stopped
+
 volumes:
   monetdb_data:
   minio_data:
   clickhouse_data:
   dagster_storage:
+  metabase_data:
