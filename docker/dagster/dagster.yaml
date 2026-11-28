@@ -1,0 +1,6 @@
+storage:
+  sqlite:
+    base_dir: /opt/dagster/storage
+
+telemetry:
+  enabled: false

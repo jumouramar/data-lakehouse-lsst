@@ -1,0 +1,9 @@
+[project]
+name = "lsst-lakehouse"
+version = "0.1.0"
+description = "LSST Data Lakehouse"
+requires-python = ">=3.12"
+dependencies = [
+    "dagster==1.13.31",
+    "dagster-webserver==1.13.31",
+]

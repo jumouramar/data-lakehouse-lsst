@@ -1,0 +1,51 @@
+services:
+# ---------------------------------------------------------------- origem
+  monetdb:
+    image: monetdb/monetdb:Sep2022-SP2
+    container_name: lsst-monetdb
+    ports:
+      - "${MONETDB_HOST_PORT:-50000}:50000"
+    volumes:
+      - monetdb_data:/var/monetdb5/dbfarm
+      - ./docker/monetdb:/docker-entrypoint-initdb.d:ro
+    entrypoint:
+      - /bin/sh
+      - -c
+      - >-
+        (monetdbd create /var/monetdb5/dbfarm 2>/dev/null || true) &&
+        monetdbd set listenaddr=0.0.0.0 /var/monetdb5/dbfarm &&
+        monetdbd start /var/monetdb5/dbfarm &&
+        sh /docker-entrypoint-initdb.d/init.sh &&
+        tail -f /dev/null
+    healthcheck:
+      test: ["CMD-SHELL", "printf 'user=monetdb\\npassword=monetdb\\n' > /root/.monetdb && mclient -h localhost -p 50000 -d mock_data -s 'SELECT 1;'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+# ---------------------------------------------------------------- orquestração
+  dagster:
+    build:
+      context: .
+      dockerfile: docker/dagster/Dockerfile
+    image: lsst-lakehouse-dagster:local
+    container_name: lsst-dagster
+    command: ["dagster", "dev", "-h", "0.0.0.0", "-p", "3000", "-w", "/opt/dagster/dagster_home/workspace.yaml"]
+    environment:
+      MONETDB_HOST: monetdb
+      MONETDB_PORT: 50000
+      MONETDB_DATABASE: mock_data
+    ports:
+      - "${DAGSTER_HOST_PORT:-3000}:3000"
+    volumes:
+      - ./src:/opt/dagster/app/src:ro
+      - dagster_storage:/opt/dagster/storage
+    depends_on:
+      monetdb:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  monetdb_data:
+  dagster_storage:
