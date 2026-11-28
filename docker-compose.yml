@@ -24,6 +24,50 @@ services:
       retries: 12
       start_period: 30s
 
+# ------------------------------------------------------- armazenamento de objetos
+  # As imagens oficiais minio/minio deixaram de ser publicadas; pgsty/minio é um fork
+  # comunitário compatível que já traz o cliente mc.
+  minio:
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    container_name: lsst-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-lakehouse}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-lakehouse123}
+    ports:
+      - "${MINIO_API_HOST_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_HOST_PORT:-9001}:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Cria os buckets das camadas (bronze, silver, gold) e encerra.
+  minio-init:
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    container_name: lsst-minio-init
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-lakehouse}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-lakehouse123}
+      BUCKETS: ${LAKEHOUSE_BUCKETS:-bronze,silver,gold}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        mc alias set lake http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD"
+        for bucket in $$(echo "$$BUCKETS" | tr ',' ' '); do
+          mc mb --ignore-existing "lake/$$bucket"
+        done
+        mc ls lake
+    restart: "no"
+
 # ---------------------------------------------------------------- orquestração
   dagster:
     build:
@@ -36,6 +80,9 @@ services:
       MONETDB_HOST: monetdb
       MONETDB_PORT: 50000
       MONETDB_DATABASE: mock_data
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-lakehouse}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-lakehouse123}
     ports:
       - "${DAGSTER_HOST_PORT:-3000}:3000"
     volumes:
@@ -44,8 +91,11 @@ services:
     depends_on:
       monetdb:
         condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
     restart: unless-stopped
 
 volumes:
   monetdb_data:
+  minio_data:
   dagster_storage:
