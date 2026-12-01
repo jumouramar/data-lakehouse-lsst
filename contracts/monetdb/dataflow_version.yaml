@@ -1,0 +1,18 @@
+version: 1
+name: dataflow_version
+description: Versões de cada dataflow.
+source:
+  system: monetdb
+  schema: sys
+  table: dataflow_version
+extraction:
+  mode: snapshot
+columns:
+- name: version
+  type: int
+  nullable: false
+  primary_key: true
+- name: df_id
+  type: int
+  nullable: false
+  references: dataflow.id

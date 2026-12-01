@@ -1,0 +1,29 @@
+version: 1
+name: ofinalizeclient
+description: Conjunto de dados de saída da transformação 'finalizeclient'.
+source:
+  system: monetdb
+  schema: sys
+  table: ofinalizeclient
+extraction:
+  mode: incremental
+  time_column: timestamp
+columns:
+- name: id
+  type: int
+  nullable: true
+- name: finalizeclient_task_id
+  type: int
+  nullable: true
+- name: trial_id
+  type: varchar
+  nullable: true
+- name: client_id
+  type: varchar
+  nullable: true
+- name: duration
+  type: double
+  nullable: true
+- name: timestamp
+  type: varchar
+  nullable: true

@@ -103,6 +103,8 @@ services:
       MONETDB_HOST: monetdb
       MONETDB_PORT: 50000
       MONETDB_DATABASE: mock_data
+      MONETDB_USER: monetdb
+      MONETDB_PASSWORD: monetdb
       MINIO_ENDPOINT: http://minio:9000
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-lakehouse}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-lakehouse123}
@@ -115,6 +117,7 @@ services:
       - "${DAGSTER_HOST_PORT:-3000}:3000"
     volumes:
       - ./src:/opt/dagster/app/src:ro
+      - ./contracts:/opt/dagster/app/contracts:ro
       - dagster_storage:/opt/dagster/storage
     depends_on:
       monetdb:

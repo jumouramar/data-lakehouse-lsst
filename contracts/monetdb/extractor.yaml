@@ -1,0 +1,27 @@
+version: 1
+name: extractor
+description: Extratores de dados brutos.
+source:
+  system: monetdb
+  schema: sys
+  table: extractor
+extraction:
+  mode: snapshot
+columns:
+- name: id
+  type: int
+  nullable: false
+  primary_key: true
+- name: ds_id
+  type: int
+  nullable: false
+  references: data_set.id
+- name: tag
+  type: varchar
+  nullable: false
+- name: cartridge
+  type: varchar
+  nullable: false
+- name: extension
+  type: varchar
+  nullable: false

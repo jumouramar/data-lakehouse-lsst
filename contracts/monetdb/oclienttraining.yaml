@@ -1,0 +1,44 @@
+version: 1
+name: oclienttraining
+description: Conjunto de dados de saída da transformação 'clienttraining'.
+source:
+  system: monetdb
+  schema: sys
+  table: oclienttraining
+extraction:
+  mode: incremental
+  time_column: timestamp
+columns:
+- name: id
+  type: int
+  nullable: true
+- name: clienttraining_task_id
+  type: int
+  nullable: true
+- name: getmodelparams_task_id
+  type: int
+  nullable: true
+- name: trial_id
+  type: varchar
+  nullable: true
+- name: client_id
+  type: varchar
+  nullable: true
+- name: current_round
+  type: double
+  nullable: true
+- name: center_local
+  type: varchar
+  nullable: true
+- name: count_local
+  type: varchar
+  nullable: true
+- name: center_global
+  type: varchar
+  nullable: true
+- name: training_time
+  type: double
+  nullable: true
+- name: timestamp
+  type: varchar
+  nullable: true

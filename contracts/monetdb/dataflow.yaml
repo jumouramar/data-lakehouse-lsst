@@ -1,0 +1,17 @@
+version: 1
+name: dataflow
+description: Dataflows registrados no DfAnalyzer.
+source:
+  system: monetdb
+  schema: sys
+  table: dataflow
+extraction:
+  mode: snapshot
+columns:
+- name: id
+  type: int
+  nullable: false
+  primary_key: true
+- name: tag
+  type: varchar
+  nullable: false

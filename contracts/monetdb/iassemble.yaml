@@ -1,0 +1,32 @@
+version: 1
+name: iassemble
+description: Conjunto de dados de entrada da transformação 'assemble'.
+source:
+  system: monetdb
+  schema: sys
+  table: iassemble
+extraction:
+  mode: incremental
+  time_column: timestamp
+columns:
+- name: id
+  type: int
+  nullable: true
+- name: assemble_task_id
+  type: int
+  nullable: true
+- name: trial_id
+  type: varchar
+  nullable: true
+- name: current_round
+  type: double
+  nullable: true
+- name: n_feature
+  type: double
+  nullable: true
+- name: n_cluster
+  type: double
+  nullable: true
+- name: timestamp
+  type: varchar
+  nullable: true

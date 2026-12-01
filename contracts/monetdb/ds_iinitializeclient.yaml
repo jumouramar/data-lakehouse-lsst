@@ -1,0 +1,34 @@
+version: 1
+name: ds_iinitializeclient
+description: Conjunto de dados de entrada da transformação 'initializeclient'.
+source:
+  system: monetdb
+  schema: sys
+  table: ds_iinitializeclient
+extraction:
+  mode: incremental
+  time_column: timestamp
+columns:
+- name: id
+  type: int
+  nullable: false
+  primary_key: true
+- name: initializeclient_task_id
+  type: int
+  nullable: true
+  references: task.id
+- name: trial_id
+  type: varchar
+  nullable: true
+- name: client_id
+  type: varchar
+  nullable: true
+- name: n_samples
+  type: double
+  nullable: true
+- name: duration
+  type: double
+  nullable: true
+- name: timestamp
+  type: varchar
+  nullable: true

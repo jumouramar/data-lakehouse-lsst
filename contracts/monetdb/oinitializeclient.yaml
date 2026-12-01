@@ -1,0 +1,19 @@
+version: 1
+name: oinitializeclient
+description: Conjunto de dados de saída da transformação 'initializeclient'.
+source:
+  system: monetdb
+  schema: sys
+  table: oinitializeclient
+extraction:
+  mode: snapshot
+columns:
+- name: id
+  type: int
+  nullable: true
+- name: initializeclient_task_id
+  type: int
+  nullable: true
+- name: clienttraining_task_id
+  type: int
+  nullable: true

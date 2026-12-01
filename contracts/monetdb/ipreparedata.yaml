@@ -1,0 +1,31 @@
+version: 1
+name: ipreparedata
+description: Conjunto de dados de entrada da transformação 'preparedata'.
+source:
+  system: monetdb
+  schema: sys
+  table: ipreparedata
+extraction:
+  mode: snapshot
+columns:
+- name: id
+  type: int
+  nullable: true
+- name: preparedata_task_id
+  type: int
+  nullable: true
+- name: trial_id
+  type: varchar
+  nullable: true
+- name: dataset_name
+  type: varchar
+  nullable: true
+- name: randomize
+  type: double
+  nullable: true
+- name: out_path
+  type: varchar
+  nullable: true
+- name: duration
+  type: double
+  nullable: true

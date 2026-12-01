@@ -1,0 +1,26 @@
+version: 1
+name: data_dependency
+description: Dependências entre transformações, via conjuntos de dados.
+source:
+  system: monetdb
+  schema: sys
+  table: data_dependency
+extraction:
+  mode: snapshot
+columns:
+- name: id
+  type: int
+  nullable: false
+  primary_key: true
+- name: previous_dt_id
+  type: int
+  nullable: true
+  references: data_transformation.id
+- name: next_dt_id
+  type: int
+  nullable: true
+  references: data_transformation.id
+- name: ds_id
+  type: int
+  nullable: false
+  references: data_set.id

@@ -1,0 +1,21 @@
+version: 1
+name: data_transformation
+description: Transformações (etapas) que compõem o dataflow.
+source:
+  system: monetdb
+  schema: sys
+  table: data_transformation
+extraction:
+  mode: snapshot
+columns:
+- name: id
+  type: int
+  nullable: false
+  primary_key: true
+- name: df_id
+  type: int
+  nullable: false
+  references: dataflow.id
+- name: tag
+  type: varchar
+  nullable: false

@@ -1,0 +1,29 @@
+version: 1
+name: iclientvalidation
+description: Conjunto de dados de entrada da transformação 'clientvalidation'.
+source:
+  system: monetdb
+  schema: sys
+  table: iclientvalidation
+extraction:
+  mode: incremental
+  time_column: timestamp
+columns:
+- name: id
+  type: int
+  nullable: true
+- name: clientvalidation_task_id
+  type: int
+  nullable: true
+- name: trial_id
+  type: varchar
+  nullable: true
+- name: client_id
+  type: varchar
+  nullable: true
+- name: current_round
+  type: double
+  nullable: true
+- name: timestamp
+  type: varchar
+  nullable: true

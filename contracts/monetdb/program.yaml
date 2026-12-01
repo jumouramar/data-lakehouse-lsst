@@ -1,0 +1,24 @@
+version: 1
+name: program
+description: Programas associados às transformações.
+source:
+  system: monetdb
+  schema: sys
+  table: program
+extraction:
+  mode: snapshot
+columns:
+- name: id
+  type: int
+  nullable: false
+  primary_key: true
+- name: df_id
+  type: int
+  nullable: false
+  references: dataflow.id
+- name: name
+  type: varchar
+  nullable: false
+- name: path
+  type: varchar
+  nullable: false

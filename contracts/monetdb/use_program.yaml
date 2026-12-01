@@ -1,0 +1,20 @@
+version: 1
+name: use_program
+description: Associação entre transformações e programas.
+source:
+  system: monetdb
+  schema: sys
+  table: use_program
+extraction:
+  mode: snapshot
+columns:
+- name: dt_id
+  type: int
+  nullable: false
+  primary_key: true
+  references: data_transformation.id
+- name: program_id
+  type: int
+  nullable: false
+  primary_key: true
+  references: program.id

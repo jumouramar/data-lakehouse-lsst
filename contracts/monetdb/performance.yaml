@@ -1,0 +1,37 @@
+version: 1
+name: performance
+description: Tempos de início e fim de cada tarefa.
+source:
+  system: monetdb
+  schema: sys
+  table: performance
+extraction:
+  mode: incremental
+  time_column: starttime
+columns:
+- name: id
+  type: int
+  nullable: false
+  primary_key: true
+- name: task_id
+  type: int
+  nullable: false
+  references: task.id
+- name: subtask_id
+  type: int
+  nullable: true
+- name: method
+  type: varchar
+  nullable: false
+- name: description
+  type: varchar
+  nullable: true
+- name: starttime
+  type: varchar
+  nullable: true
+- name: endtime
+  type: varchar
+  nullable: true
+- name: invocation
+  type: clob
+  nullable: true

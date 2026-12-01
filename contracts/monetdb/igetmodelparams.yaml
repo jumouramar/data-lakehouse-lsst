@@ -1,0 +1,25 @@
+version: 1
+name: igetmodelparams
+description: Conjunto de dados de entrada da transformação 'getmodelparams'.
+source:
+  system: monetdb
+  schema: sys
+  table: igetmodelparams
+extraction:
+  mode: snapshot
+columns:
+- name: id
+  type: int
+  nullable: true
+- name: getmodelparams_task_id
+  type: int
+  nullable: true
+- name: trial_id
+  type: varchar
+  nullable: true
+- name: center
+  type: varchar
+  nullable: true
+- name: count
+  type: varchar
+  nullable: true

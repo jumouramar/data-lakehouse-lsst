@@ -1,0 +1,21 @@
+version: 1
+name: ds_ogetmodelparams
+description: Conjunto de dados de saída da transformação 'getmodelparams'.
+source:
+  system: monetdb
+  schema: sys
+  table: ds_ogetmodelparams
+extraction:
+  mode: snapshot
+columns:
+- name: id
+  type: int
+  nullable: false
+  primary_key: true
+- name: getmodelparams_task_id
+  type: int
+  nullable: true
+  references: task.id
+- name: assemble_task_id
+  type: int
+  nullable: true

@@ -1,0 +1,19 @@
+version: 1
+name: ojobconfig
+description: Conjunto de dados de saída da transformação 'jobconfig'.
+source:
+  system: monetdb
+  schema: sys
+  table: ojobconfig
+extraction:
+  mode: snapshot
+columns:
+- name: id
+  type: int
+  nullable: true
+- name: jobconfig_task_id
+  type: int
+  nullable: true
+- name: loaddata_task_id
+  type: int
+  nullable: true

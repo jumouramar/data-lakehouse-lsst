@@ -1,0 +1,28 @@
+version: 1
+name: attribute
+description: Atributos (colunas) de cada conjunto de dados.
+source:
+  system: monetdb
+  schema: sys
+  table: attribute
+extraction:
+  mode: snapshot
+columns:
+- name: id
+  type: int
+  nullable: false
+  primary_key: true
+- name: ds_id
+  type: int
+  nullable: false
+  references: data_set.id
+- name: extractor_id
+  type: int
+  nullable: true
+  references: extractor.id
+- name: name
+  type: varchar
+  nullable: true
+- name: type
+  type: varchar
+  nullable: true

@@ -1,0 +1,47 @@
+version: 1
+name: iclienttraining
+description: Conjunto de dados de entrada da transformação 'clienttraining'.
+source:
+  system: monetdb
+  schema: sys
+  table: iclienttraining
+extraction:
+  mode: incremental
+  time_column: timestamp
+columns:
+- name: id
+  type: int
+  nullable: true
+- name: clienttraining_task_id
+  type: int
+  nullable: true
+- name: trial_id
+  type: varchar
+  nullable: true
+- name: client_id
+  type: varchar
+  nullable: true
+- name: current_round
+  type: double
+  nullable: true
+- name: n_clusters
+  type: varchar
+  nullable: true
+- name: batch_size
+  type: varchar
+  nullable: true
+- name: max_iter
+  type: double
+  nullable: true
+- name: n_init
+  type: double
+  nullable: true
+- name: reassignment_ratio
+  type: double
+  nullable: true
+- name: random_state
+  type: varchar
+  nullable: true
+- name: timestamp
+  type: varchar
+  nullable: true
