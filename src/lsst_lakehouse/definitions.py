@@ -2,7 +2,7 @@ import dagster as dg
 
 from lsst_lakehouse.etl_factory.job import contracts, etl_jobs
 from lsst_lakehouse.etl_factory.schedule import build_etl_schedules
-from resources import MiniIOResource, MonetDBResource
+from resources import ClickHouseResource, MiniIOResource, MonetDBResource
 
 defs = dg.Definitions(
     jobs=etl_jobs,
@@ -19,6 +19,13 @@ defs = dg.Definitions(
             endpoint_url=dg.EnvVar("MINIO_ENDPOINT"),
             access_key=dg.EnvVar("MINIO_ROOT_USER"),
             secret_key=dg.EnvVar("MINIO_ROOT_PASSWORD"),
+        ),
+        "clickhouse": ClickHouseResource(
+            host=dg.EnvVar("CLICKHOUSE_HOST"),
+            port=dg.EnvVar.int("CLICKHOUSE_PORT"),
+            database=dg.EnvVar("CLICKHOUSE_DB"),
+            username=dg.EnvVar("CLICKHOUSE_USER"),
+            password=dg.EnvVar("CLICKHOUSE_PASSWORD"),
         ),
     },
 )
