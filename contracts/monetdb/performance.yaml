@@ -28,9 +28,11 @@ columns:
   nullable: true
 - name: starttime
   type: varchar
+  silver_type: datetime
   nullable: true
 - name: endtime
   type: varchar
+  silver_type: datetime
   nullable: true
 - name: invocation
   type: clob

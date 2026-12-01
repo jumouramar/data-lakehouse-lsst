@@ -1,10 +1,10 @@
 import dagster as dg
 
-from lsst_lakehouse.jobs.bronze import bronze_jobs
+from lsst_lakehouse.etl_factory.job import etl_jobs
 from resources import MiniIOResource, MonetDBResource
 
 defs = dg.Definitions(
-    jobs=bronze_jobs,
+    jobs=etl_jobs,
     resources={
         "monetdb": MonetDBResource(
             host=dg.EnvVar("MONETDB_HOST"),

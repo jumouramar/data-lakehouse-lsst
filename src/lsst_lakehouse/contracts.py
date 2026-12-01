@@ -22,6 +22,14 @@ _TYPES = {
     "clob": pl.String,
 }
 
+# Tipos de destino na silver (campo opcional `silver_type` da coluna). Sem ele, a
+# coluna mantém o tipo da origem.
+_SILVER_TYPES = {
+    **_TYPES,
+    "datetime": pl.Datetime("us"),
+    "date": pl.Date,
+}
+
 _MODES = ("incremental", "snapshot")
 
 
@@ -36,10 +44,25 @@ class Column:
     nullable: bool = True
     primary_key: bool = False
     references: str | None = None
+    silver_type: str | None = None
 
     @property
     def polars_type(self) -> pl.DataType:
+        """Tipo na origem e na bronze."""
         return _TYPES[self.type]
+
+    @property
+    def silver_polars_type(self) -> pl.DataType:
+        """Tipo na silver: `silver_type`, se definido; senão, o mesmo da origem."""
+        return _SILVER_TYPES[self.silver_type] if self.silver_type else self.polars_type
+
+    @property
+    def reference(self) -> tuple[str, str] | None:
+        """`references: tabela.coluna` separado em (tabela, coluna)."""
+        if not self.references:
+            return None
+        table, column = self.references.split(".", 1)
+        return table, column
 
 
 @dataclass(frozen=True)
@@ -61,6 +84,14 @@ class Contract:
     def polars_schema(self) -> dict[str, pl.DataType]:
         return {c.name: c.polars_type for c in self.columns}
 
+    @property
+    def silver_schema(self) -> dict[str, pl.DataType]:
+        return {c.name: c.silver_polars_type for c in self.columns}
+
+    @property
+    def primary_key(self) -> list[str]:
+        return [c.name for c in self.columns if c.primary_key]
+
 
 def _parse(path: Path) -> Contract:
     raw = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -76,6 +107,7 @@ def _parse(path: Path) -> Contract:
                 nullable=c.get("nullable", True),
                 primary_key=c.get("primary_key", False),
                 references=c.get("references"),
+                silver_type=c.get("silver_type"),
             )
             for c in raw["columns"]
         )
@@ -106,6 +138,12 @@ def _parse(path: Path) -> Contract:
     unknown = sorted({c.type for c in columns} - _TYPES.keys())
     if unknown:
         fail(f"tipos não suportados: {unknown}")
+    unknown_silver = sorted({c.silver_type for c in columns if c.silver_type} - _SILVER_TYPES.keys())
+    if unknown_silver:
+        fail(f"silver_type não suportados: {unknown_silver}")
+    bad_refs = [c.references for c in columns if c.references and "." not in c.references]
+    if bad_refs:
+        fail(f"references deve ter o formato tabela.coluna: {bad_refs}")
     return contract
 
 

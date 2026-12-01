@@ -19,6 +19,16 @@ class MiniIOResource(dg.ConfigurableResource):
             client_kwargs={"endpoint_url": self.endpoint_url},
         )
 
+    def list_days(self, bucket: str, table: str) -> list[str]:
+        """Dias (AAAA-MM-DD) com arquivo da tabela no bucket, em ordem crescente."""
+        prefix = f"{bucket}/{table}/date="
+        paths = self._fs().glob(f"{prefix}*/{table}.parquet")
+        return sorted(p.removeprefix(prefix).split("/", 1)[0] for p in paths)
+
+    def read_parquet(self, bucket: str, key: str) -> pl.DataFrame:
+        with self._fs().open(f"{bucket}/{key}", "rb") as f:
+            return pl.read_parquet(f)
+
     def write_parquet(self, df: pl.DataFrame, bucket: str, key: str) -> str:
         """Grava o DataFrame em Parquet (sobrescreve se já existir) e devolve o caminho s3://."""
         buffer = io.BytesIO()

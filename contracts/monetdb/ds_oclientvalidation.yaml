@@ -40,4 +40,5 @@ columns:
   nullable: true
 - name: timestamp
   type: varchar
+  silver_type: datetime
   nullable: true
