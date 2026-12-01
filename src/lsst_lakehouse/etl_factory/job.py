@@ -31,5 +31,5 @@ def build_etl_job(
     return _job
 
 
-_contracts = {c.name: c for c in load_contracts()}
-etl_jobs = [build_etl_job(c, _contracts) for c in _contracts.values()]
+contracts = {c.name: c for c in load_contracts()}
+etl_jobs = [build_etl_job(c, contracts) for c in contracts.values()]

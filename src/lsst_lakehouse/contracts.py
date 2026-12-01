@@ -1,6 +1,7 @@
 import os
 from dataclasses import dataclass
 from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import polars as pl
 import yaml
@@ -8,6 +9,9 @@ import yaml
 CONTRACTS_DIR = Path(
     os.getenv("CONTRACTS_DIR", Path(__file__).resolve().parents[2] / "contracts")
 )
+
+# Fuso padrão dos horários em `schedule` quando o contrato não informa `timezone`.
+DEFAULT_TIMEZONE = "America/Sao_Paulo"
 
 _TYPES = {
     "tinyint": pl.Int64,
@@ -66,6 +70,15 @@ class Column:
 
 
 @dataclass(frozen=True)
+class Schedule:
+    """Seção opcional `schedule` do contrato: quando o job ETL da tabela roda."""
+
+    cron: str
+    timezone: str = DEFAULT_TIMEZONE
+    enabled: bool = True
+
+
+@dataclass(frozen=True)
 class Contract:
     name: str
     description: str
@@ -75,6 +88,7 @@ class Contract:
     time_column: str | None
     columns: tuple[Column, ...]
     path: Path
+    schedule: Schedule | None = None
 
     @property
     def is_incremental(self) -> bool:
@@ -113,6 +127,16 @@ def _parse(path: Path) -> Contract:
         )
         extraction = raw["extraction"]
         source = raw["source"]
+        sched = raw.get("schedule")
+        schedule = (
+            Schedule(
+                cron=sched["cron"],
+                timezone=sched.get("timezone", DEFAULT_TIMEZONE),
+                enabled=sched.get("enabled", True),
+            )
+            if sched
+            else None
+        )
         contract = Contract(
             name=raw["name"],
             description=raw.get("description", ""),
@@ -122,6 +146,7 @@ def _parse(path: Path) -> Contract:
             time_column=extraction.get("time_column"),
             columns=columns,
             path=path,
+            schedule=schedule,
         )
     except (KeyError, TypeError) as exc:
         fail(f"campo obrigatório ausente ou inválido: {exc}")
@@ -144,6 +169,11 @@ def _parse(path: Path) -> Contract:
     bad_refs = [c.references for c in columns if c.references and "." not in c.references]
     if bad_refs:
         fail(f"references deve ter o formato tabela.coluna: {bad_refs}")
+    if contract.schedule:
+        try:
+            ZoneInfo(contract.schedule.timezone)
+        except (ZoneInfoNotFoundError, ValueError):
+            fail(f"schedule.timezone desconhecido: '{contract.schedule.timezone}'")
     return contract
 
 

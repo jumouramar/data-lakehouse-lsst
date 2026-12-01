@@ -1,10 +1,12 @@
 import dagster as dg
 
-from lsst_lakehouse.etl_factory.job import etl_jobs
+from lsst_lakehouse.etl_factory.job import contracts, etl_jobs
+from lsst_lakehouse.etl_factory.schedule import build_etl_schedules
 from resources import MiniIOResource, MonetDBResource
 
 defs = dg.Definitions(
     jobs=etl_jobs,
+    schedules=build_etl_schedules(contracts, etl_jobs),
     resources={
         "monetdb": MonetDBResource(
             host=dg.EnvVar("MONETDB_HOST"),

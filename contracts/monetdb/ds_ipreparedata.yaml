@@ -7,6 +7,10 @@ source:
   table: ds_ipreparedata
 extraction:
   mode: snapshot
+# nível 3 de dependência (references): roda depois das tabelas que referencia
+schedule:
+  cron: '45 2 * * *'
+  timezone: America/Sao_Paulo
 columns:
 - name: id
   type: int
