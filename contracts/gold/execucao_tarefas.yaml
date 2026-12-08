@@ -1,0 +1,40 @@
+version: 1
+name: execucao_tarefas
+description: Uma linha por tarefa do workflow, com a etapa (transformação), o status e a duração.
+depends_on: [task, performance, data_transformation]
+transform: execucao_tarefas
+clickhouse:
+  order_by: [task_id]
+# depois do último nível da silver (02:45)
+schedule:
+  cron: '0 3 * * *'
+  timezone: America/Sao_Paulo
+columns:
+- name: task_id
+  type: int
+  nullable: false
+  primary_key: true
+  description: Identificador da tarefa (task.id).
+- name: identificador
+  type: int
+  nullable: false
+  description: Identificador da tarefa no DfAnalyzer (task.identifier).
+- name: etapa
+  type: varchar
+  description: Transformação do workflow (data_transformation.tag), ex. loaddata, clienttraining.
+- name: status
+  type: varchar
+  description: Situação da tarefa (ex. FINISHED).
+- name: inicio
+  type: datetime
+  description: Primeiro início registrado em performance.
+- name: fim
+  type: datetime
+  description: Último fim registrado em performance.
+- name: duracao_s
+  type: double
+  description: Duração em segundos (fim - inicio).
+- name: registros_performance
+  type: int
+  nullable: false
+  description: Quantidade de registros de performance da tarefa (0 se não houver).

@@ -8,11 +8,26 @@ from resources import MiniIOResource
 
 BRONZE_BUCKET = "bronze"
 SILVER_BUCKET = "silver"
+GOLD_BUCKET = "gold"
 _DAY = "_day"
 
 
 def _key(table: str, day: str) -> str:
     return f"{table}/date={day}/{table}.parquet"
+
+
+def read_silver_table(storage: MiniIOResource, contract: Contract) -> pl.DataFrame:
+    """Tabela inteira da silver: todos os dias (incremental) ou a cópia mais recente (snapshot)."""
+    days = storage.list_days(SILVER_BUCKET, contract.name)
+    if not days:
+        raise dg.Failure(
+            f"Tabela '{contract.name}' não tem dados na silver. Rode o job etl_{contract.name} antes."
+        )
+    if not contract.is_incremental:
+        days = days[-1:]
+    return pl.concat(
+        storage.read_parquet(SILVER_BUCKET, _key(contract.name, d)) for d in days
+    )
 
 
 def _load_reference(storage: MiniIOResource, ref: Contract, column: str) -> pl.Series:
