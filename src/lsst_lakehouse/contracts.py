@@ -13,6 +13,9 @@ CONTRACTS_DIR = Path(
 # Fuso padrão dos horários em `schedule` quando o contrato não informa `timezone`.
 DEFAULT_TIMEZONE = "America/Sao_Paulo"
 
+# Subpasta de contracts/ com os contratos da camada gold.
+GOLD_SUBDIR = "gold"
+
 _TYPES = {
     "tinyint": pl.Int64,
     "smallint": pl.Int64,
@@ -178,8 +181,12 @@ def _parse(path: Path) -> Contract:
 
 
 def load_contracts(directory: Path = CONTRACTS_DIR) -> list[Contract]:
-    """Lê todos os contratos, inclusive em subpastas (ex.: contracts/monetdb/)."""
-    paths = sorted(directory.rglob("*.yaml"))
+    """Lê os contratos das tabelas de origem, inclusive em subpastas (ex.: contracts/monetdb/).
+
+    A pasta contracts/gold/ fica de fora: tem formato próprio (lsst_lakehouse.gold.contracts).
+    """
+    gold_dir = directory / GOLD_SUBDIR
+    paths = sorted(p for p in directory.rglob("*.yaml") if not p.is_relative_to(gold_dir))
     if not paths:
         raise ContractError(f"nenhum contrato encontrado em {directory}")
     return [_parse(p) for p in paths]

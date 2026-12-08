@@ -67,6 +67,20 @@ def cast_to_silver(
     return typed, violations
 
 
+def check_schema(df: pl.DataFrame, expected: dict[str, pl.DataType]) -> list[Violation]:
+    """Colunas e tipos exatamente como `expected` (usado na gold, que é gerada por código)."""
+    violations = []
+    for name, dtype in expected.items():
+        if name not in df.columns:
+            violations.append(Violation("coluna_ausente", name, df.height, []))
+        elif df.schema[name] != dtype:
+            violations.append(Violation("tipo", name, df.height, [f"esperado {dtype}, obtido {df.schema[name]}"]))
+    for name in df.columns:
+        if name not in expected:
+            violations.append(Violation("coluna_extra", name, df.height, []))
+    return violations
+
+
 def validate(
     df: pl.DataFrame, contract: Contract, day: str | None = None
 ) -> list[Violation]:
