@@ -4,6 +4,12 @@ version = "0.1.0"
 description = "LSST Data Lakehouse"
 requires-python = ">=3.12"
 dependencies = [
+    "clickhouse-connect==1.13.0",
     "dagster==1.13.31",
     "dagster-webserver==1.13.31",
+    "polars==2.2.0",
+    "pyarrow==26.0.1",
+    "pymonetdb==1.9.1",
+    "pyyaml==6.0.4",
+    "s3fs==2026.9.0",
 ]

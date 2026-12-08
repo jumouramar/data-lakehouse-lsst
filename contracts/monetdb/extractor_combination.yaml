@@ -1,0 +1,36 @@
+version: 1
+name: extractor_combination
+description: Combinações de extratores.
+source:
+  system: monetdb
+  schema: sys
+  table: extractor_combination
+extraction:
+  mode: snapshot
+# nível 3 de dependência (references): roda depois das tabelas que referencia
+schedule:
+  cron: '45 2 * * *'
+  timezone: America/Sao_Paulo
+columns:
+- name: id
+  type: int
+  nullable: false
+  primary_key: true
+- name: ds_id
+  type: int
+  nullable: false
+  references: data_set.id
+- name: outer_ext_id
+  type: int
+  nullable: false
+  references: extractor.id
+- name: inner_ext_id
+  type: int
+  nullable: false
+  references: extractor.id
+- name: keys
+  type: varchar
+  nullable: false
+- name: key_types
+  type: varchar
+  nullable: false

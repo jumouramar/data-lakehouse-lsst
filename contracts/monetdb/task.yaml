@@ -1,0 +1,44 @@
+version: 1
+name: task
+description: Execuções (tarefas) de cada transformação.
+source:
+  system: monetdb
+  schema: sys
+  table: task
+extraction:
+  mode: snapshot
+# nível 2 de dependência (references): roda depois das tabelas que referencia
+schedule:
+  cron: '30 2 * * *'
+  timezone: America/Sao_Paulo
+columns:
+- name: id
+  type: int
+  nullable: false
+  primary_key: true
+- name: identifier
+  type: int
+  nullable: false
+- name: df_version
+  type: int
+  nullable: false
+  references: dataflow_version.version
+- name: dt_id
+  type: int
+  nullable: false
+  references: data_transformation.id
+- name: status
+  type: varchar
+  nullable: true
+- name: workspace
+  type: varchar
+  nullable: true
+- name: computing_resource
+  type: varchar
+  nullable: true
+- name: output_msg
+  type: clob
+  nullable: true
+- name: error_msg
+  type: clob
+  nullable: true

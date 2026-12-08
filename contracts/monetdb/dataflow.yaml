@@ -1,0 +1,21 @@
+version: 1
+name: dataflow
+description: Dataflows registrados no DfAnalyzer.
+source:
+  system: monetdb
+  schema: sys
+  table: dataflow
+extraction:
+  mode: snapshot
+# nível 0 de dependência (references): roda depois das tabelas que referencia
+schedule:
+  cron: '0 2 * * *'
+  timezone: America/Sao_Paulo
+columns:
+- name: id
+  type: int
+  nullable: false
+  primary_key: true
+- name: tag
+  type: varchar
+  nullable: false

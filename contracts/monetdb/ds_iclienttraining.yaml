@@ -1,0 +1,54 @@
+version: 1
+name: ds_iclienttraining
+description: Conjunto de dados de entrada da transformação 'clienttraining'.
+source:
+  system: monetdb
+  schema: sys
+  table: ds_iclienttraining
+extraction:
+  mode: incremental
+  time_column: timestamp
+# nível 3 de dependência (references): roda depois das tabelas que referencia
+schedule:
+  cron: '45 2 * * *'
+  timezone: America/Sao_Paulo
+columns:
+- name: id
+  type: int
+  nullable: false
+  primary_key: true
+- name: clienttraining_task_id
+  type: int
+  nullable: true
+  references: task.id
+- name: trial_id
+  type: varchar
+  nullable: true
+- name: client_id
+  type: varchar
+  nullable: true
+- name: current_round
+  type: double
+  nullable: true
+- name: n_clusters
+  type: varchar
+  nullable: true
+- name: batch_size
+  type: varchar
+  nullable: true
+- name: max_iter
+  type: double
+  nullable: true
+- name: n_init
+  type: double
+  nullable: true
+- name: reassignment_ratio
+  type: double
+  nullable: true
+- name: random_state
+  type: varchar
+  nullable: true
+- name: timestamp
+  type: varchar
+  silver_type: datetime
+  nullable: true

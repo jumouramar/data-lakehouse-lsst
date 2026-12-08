@@ -1,0 +1,32 @@
+version: 1
+name: attribute
+description: Atributos (colunas) de cada conjunto de dados.
+source:
+  system: monetdb
+  schema: sys
+  table: attribute
+extraction:
+  mode: snapshot
+# nível 3 de dependência (references): roda depois das tabelas que referencia
+schedule:
+  cron: '45 2 * * *'
+  timezone: America/Sao_Paulo
+columns:
+- name: id
+  type: int
+  nullable: false
+  primary_key: true
+- name: ds_id
+  type: int
+  nullable: false
+  references: data_set.id
+- name: extractor_id
+  type: int
+  nullable: true
+  references: extractor.id
+- name: name
+  type: varchar
+  nullable: true
+- name: type
+  type: varchar
+  nullable: true

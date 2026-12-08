@@ -13,6 +13,7 @@ COPY pyproject.toml ./
 RUN uv pip install --system --no-cache -r pyproject.toml
 
 COPY src ./src
+COPY contracts ./contracts
 
 RUN mkdir -p "$DAGSTER_HOME" /opt/dagster/storage
 COPY docker/dagster/dagster.yaml docker/dagster/workspace.yaml "$DAGSTER_HOME"/

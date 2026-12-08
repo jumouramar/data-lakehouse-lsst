@@ -1,0 +1,43 @@
+version: 1
+name: performance
+description: Tempos de início e fim de cada tarefa.
+source:
+  system: monetdb
+  schema: sys
+  table: performance
+extraction:
+  mode: incremental
+  time_column: starttime
+# nível 3 de dependência (references): roda depois das tabelas que referencia
+schedule:
+  cron: '45 2 * * *'
+  timezone: America/Sao_Paulo
+columns:
+- name: id
+  type: int
+  nullable: false
+  primary_key: true
+- name: task_id
+  type: int
+  nullable: false
+  references: task.id
+- name: subtask_id
+  type: int
+  nullable: true
+- name: method
+  type: varchar
+  nullable: false
+- name: description
+  type: varchar
+  nullable: true
+- name: starttime
+  type: varchar
+  silver_type: datetime
+  nullable: true
+- name: endtime
+  type: varchar
+  silver_type: datetime
+  nullable: true
+- name: invocation
+  type: clob
+  nullable: true

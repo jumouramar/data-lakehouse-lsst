@@ -1,0 +1,25 @@
+version: 1
+name: ds_oinitializeclient
+description: Conjunto de dados de saída da transformação 'initializeclient'.
+source:
+  system: monetdb
+  schema: sys
+  table: ds_oinitializeclient
+extraction:
+  mode: snapshot
+# nível 3 de dependência (references): roda depois das tabelas que referencia
+schedule:
+  cron: '45 2 * * *'
+  timezone: America/Sao_Paulo
+columns:
+- name: id
+  type: int
+  nullable: false
+  primary_key: true
+- name: initializeclient_task_id
+  type: int
+  nullable: true
+  references: task.id
+- name: clienttraining_task_id
+  type: int
+  nullable: true

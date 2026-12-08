@@ -1,0 +1,47 @@
+version: 1
+name: ijobconfig
+description: Conjunto de dados de entrada da transformação 'jobconfig'.
+source:
+  system: monetdb
+  schema: sys
+  table: ijobconfig
+extraction:
+  mode: snapshot
+# nível 0 de dependência (references): roda depois das tabelas que referencia
+schedule:
+  cron: '0 2 * * *'
+  timezone: America/Sao_Paulo
+columns:
+- name: id
+  type: int
+  nullable: true
+- name: jobconfig_task_id
+  type: int
+  nullable: true
+- name: trial_id
+  type: varchar
+  nullable: true
+- name: task_name
+  type: varchar
+  nullable: true
+- name: data_path
+  type: varchar
+  nullable: true
+- name: site_num
+  type: double
+  nullable: true
+- name: site_name_prefix
+  type: varchar
+  nullable: true
+- name: data_size
+  type: double
+  nullable: true
+- name: valid_frac
+  type: double
+  nullable: true
+- name: split_method
+  type: varchar
+  nullable: true
+- name: num_rounds
+  type: double
+  nullable: true

@@ -1,0 +1,25 @@
+version: 1
+name: data_set
+description: Conjuntos de dados consumidos e produzidos pelas transformações.
+source:
+  system: monetdb
+  schema: sys
+  table: data_set
+extraction:
+  mode: snapshot
+# nível 1 de dependência (references): roda depois das tabelas que referencia
+schedule:
+  cron: '15 2 * * *'
+  timezone: America/Sao_Paulo
+columns:
+- name: id
+  type: int
+  nullable: false
+  primary_key: true
+- name: df_id
+  type: int
+  nullable: false
+  references: dataflow.id
+- name: tag
+  type: varchar
+  nullable: false

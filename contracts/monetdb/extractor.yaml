@@ -1,0 +1,31 @@
+version: 1
+name: extractor
+description: Extratores de dados brutos.
+source:
+  system: monetdb
+  schema: sys
+  table: extractor
+extraction:
+  mode: snapshot
+# nível 2 de dependência (references): roda depois das tabelas que referencia
+schedule:
+  cron: '30 2 * * *'
+  timezone: America/Sao_Paulo
+columns:
+- name: id
+  type: int
+  nullable: false
+  primary_key: true
+- name: ds_id
+  type: int
+  nullable: false
+  references: data_set.id
+- name: tag
+  type: varchar
+  nullable: false
+- name: cartridge
+  type: varchar
+  nullable: false
+- name: extension
+  type: varchar
+  nullable: false

@@ -1,0 +1,24 @@
+version: 1
+name: use_program
+description: Associação entre transformações e programas.
+source:
+  system: monetdb
+  schema: sys
+  table: use_program
+extraction:
+  mode: snapshot
+# nível 2 de dependência (references): roda depois das tabelas que referencia
+schedule:
+  cron: '30 2 * * *'
+  timezone: America/Sao_Paulo
+columns:
+- name: dt_id
+  type: int
+  nullable: false
+  primary_key: true
+  references: data_transformation.id
+- name: program_id
+  type: int
+  nullable: false
+  primary_key: true
+  references: program.id

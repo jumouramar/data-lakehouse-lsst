@@ -1,0 +1,28 @@
+version: 1
+name: file
+description: Arquivos registrados pelas tarefas.
+source:
+  system: monetdb
+  schema: sys
+  table: file
+extraction:
+  mode: snapshot
+# nível 3 de dependência (references): roda depois das tabelas que referencia
+schedule:
+  cron: '45 2 * * *'
+  timezone: America/Sao_Paulo
+columns:
+- name: id
+  type: int
+  nullable: false
+  primary_key: true
+- name: task_id
+  type: int
+  nullable: false
+  references: task.id
+- name: name
+  type: varchar
+  nullable: false
+- name: path
+  type: varchar
+  nullable: false
