@@ -1,20 +1,3 @@
-"""Contratos da camada gold: contracts/gold/<tabela>.yaml.
-
-    name: execucao_tarefas
-    description: ...
-    depends_on: [task, performance, data_transformation]   # tabelas da silver
-    transform: execucao_tarefas                             # função em gold/transforms.py (padrão: name)
-    clickhouse:
-      order_by: [etapa, task_id]                            # colunas não anuláveis
-    schedule:                                               # opcional, igual aos contratos de origem
-      cron: '0 3 * * *'
-    columns:
-    - name: task_id
-      type: int                     # int, bigint, double, varchar, boolean, datetime, date...
-      nullable: false
-      primary_key: true
-"""
-
 from dataclasses import dataclass
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -116,7 +99,9 @@ def _parse(path: Path, source_tables: set[str]) -> GoldContract:
     if contract.name != path.stem:
         fail(f"'name' ({contract.name}) difere do nome do arquivo")
     if contract.transform not in TRANSFORMS:
-        fail(f"transform '{contract.transform}' não está registrada em gold/transforms.py (TRANSFORMS)")
+        fail(
+            f"transform '{contract.transform}' não está registrada em gold/transforms.py (TRANSFORMS)"
+        )
     if not contract.depends_on:
         fail("depends_on não pode ser vazio")
     unknown_deps = sorted(set(contract.depends_on) - source_tables)
@@ -127,9 +112,13 @@ def _parse(path: Path, source_tables: set[str]) -> GoldContract:
     unknown_types = sorted({c.type for c in contract.columns} - _SILVER_TYPES.keys())
     if unknown_types:
         fail(f"tipos não suportados: {unknown_types}")
-    bad_order = [c for c in contract.order_by if c not in names or c in contract.nullable_columns]
+    bad_order = [
+        c for c in contract.order_by if c not in names or c in contract.nullable_columns
+    ]
     if not contract.order_by or bad_order:
-        fail(f"clickhouse.order_by deve listar colunas existentes com nullable: false; inválidas: {bad_order}")
+        fail(
+            f"clickhouse.order_by deve listar colunas existentes com nullable: false; inválidas: {bad_order}"
+        )
     if contract.schedule:
         try:
             ZoneInfo(contract.schedule.timezone)
@@ -138,6 +127,8 @@ def _parse(path: Path, source_tables: set[str]) -> GoldContract:
     return contract
 
 
-def load_gold_contracts(source_tables: set[str], directory: Path = GOLD_DIR) -> list[GoldContract]:
+def load_gold_contracts(
+    source_tables: set[str], directory: Path = GOLD_DIR
+) -> list[GoldContract]:
     """Lê os contratos gold. `source_tables`: nomes dos contratos de origem (para validar depends_on)."""
     return [_parse(p, source_tables) for p in sorted(directory.glob("*.yaml"))]

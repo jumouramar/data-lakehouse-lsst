@@ -1,14 +1,3 @@
-"""Transformações silver -> gold.
-
-Cada função recebe as tabelas da silver (por nome, as listadas em `depends_on` no
-contrato gold) e devolve a tabela gold. São funções puras sobre DataFrames Polars,
-sem dependência do Dagster, do MinIO ou do ClickHouse: trocar o motor de processamento
-(ex.: Spark) afeta só este arquivo.
-
-Para criar uma tabela gold: escreva a função, registre-a em TRANSFORMS e crie o
-contrato contracts/gold/<tabela>.yaml com `transform: <nome da função>`.
-"""
-
 from collections.abc import Callable
 
 import polars as pl
@@ -22,10 +11,14 @@ def execucao_tarefas(silver: Silver) -> pl.DataFrame:
     `performance` pode ter mais de um registro por tarefa (subtarefas); nesse caso
     vale o menor início e o maior fim.
     """
-    tempos = silver["performance"].group_by("task_id").agg(
-        inicio=pl.col("starttime").min(),
-        fim=pl.col("endtime").max(),
-        registros_performance=pl.len().cast(pl.Int64),
+    tempos = (
+        silver["performance"]
+        .group_by("task_id")
+        .agg(
+            inicio=pl.col("starttime").min(),
+            fim=pl.col("endtime").max(),
+            registros_performance=pl.len().cast(pl.Int64),
+        )
     )
     etapas = silver["data_transformation"].select(dt_id="id", etapa="tag")
     return (
@@ -39,7 +32,8 @@ def execucao_tarefas(silver: Silver) -> pl.DataFrame:
             status="status",
             inicio="inicio",
             fim="fim",
-            duracao_s=(pl.col("fim") - pl.col("inicio")).dt.total_microseconds() / 1_000_000,
+            duracao_s=(pl.col("fim") - pl.col("inicio")).dt.total_microseconds()
+            / 1_000_000,
             registros_performance=pl.col("registros_performance").fill_null(0),
         )
         .sort("task_id")
